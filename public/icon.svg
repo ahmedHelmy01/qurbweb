@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Qurb">
+  <defs>
+    <linearGradient id="qurb-brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1F4E8C"/>
+      <stop offset="1" stop-color="#12A5A0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#qurb-brand)"/>
+  <g transform="translate(8 8) scale(2)">
+    <path
+      fill="#fff"
+      fill-rule="evenodd"
+      d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.7c-1.9-1.45-2.85-2.4-2.85-3.53 0-.82.63-1.52 1.45-1.52.57 0 1.08.32 1.4.82.32-.5.83-.82 1.4-.82.82 0 1.45.7 1.45 1.52 0 1.13-.95 2.08-2.85 3.53z"
+    />
+  </g>
+</svg>

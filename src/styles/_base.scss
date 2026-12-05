@@ -1,0 +1,105 @@
+@use 'tokens' as *;
+
+@font-face {
+  font-family: 'store';
+  src: url('/fonts/store-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--q-font);
+  font-size: var(--q-size-md);
+  line-height: 1.55;
+  color: var(--q-text);
+  background: var(--q-background);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--q-size-2xl);
+  font-weight: 900;
+}
+
+h2 {
+  font-size: var(--q-size-xl);
+  font-weight: 800;
+}
+
+h3 {
+  font-size: var(--q-size-lg);
+  font-weight: 700;
+}
+
+a {
+  color: var(--q-primary);
+  text-decoration: none;
+  font-weight: 900;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  @include q-focus-ring;
+}
+
+// ── Page scaffolding ──
+.q-page {
+  width: 100%;
+  max-width: var(--q-max-page-width);
+  margin-inline: auto;
+  padding: var(--q-space-4);
+}
+
+.q-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--q-space-4);
+}
+
+.q-row {
+  display: flex;
+  align-items: center;
+  gap: var(--q-space-2);
+}
+
+.q-muted {
+  color: var(--q-text-secondary);
+}
+
+.q-hint {
+  color: var(--q-text-hint);
+  font-size: var(--q-size-sm);
+}
+
+.q-center-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--q-space-6) var(--q-space-4);
+  background-image: var(--q-gradient-auth);
+}

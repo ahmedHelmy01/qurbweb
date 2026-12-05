@@ -1,0 +1,8 @@
+{
+  "/api": {
+    "target": "https://qurb.gt4it.com",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}

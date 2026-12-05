@@ -1,0 +1,318 @@
+@use 'tokens' as *;
+
+// Shared primitives that mirror the Flutter core widgets (AppCard,
+// AppButton, AppTextField, AppErrorWidget, AppEmptyWidget, AppShimmer).
+
+// ── AppCard ──
+.q-card {
+  background: var(--q-surface);
+  border-radius: var(--q-radius);
+  box-shadow: var(--q-shadow-card);
+  padding: var(--q-space-4);
+}
+
+.q-card--tap {
+  cursor: pointer;
+  transition:
+    transform var(--q-transition),
+    box-shadow var(--q-transition);
+  border: 1px solid transparent;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--q-shadow-float);
+    border-color: var(--q-primary-light);
+  }
+}
+
+.q-card__title {
+  font-size: var(--q-size-lg);
+  font-weight: 800;
+  color: var(--q-text);
+}
+
+// ── Hero card (the branded gradient card at the top of every Qurb screen) ──
+.q-hero {
+  @include q-brand-gradient;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--q-radius);
+  padding: var(--q-space-5);
+  color: var(--q-text-on-primary);
+  box-shadow: var(--q-shadow-button);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: -48px;
+    inset-block-start: -48px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.q-hero__eyebrow {
+  font-size: var(--q-size-sm);
+  opacity: 0.85;
+  font-weight: 700;
+}
+
+.q-hero__title {
+  font-size: var(--q-size-xl);
+  font-weight: 900;
+  margin-block-start: var(--q-space-1);
+}
+
+// The hifz tab keeps the hero shape but wears the memorization gold.
+.q-hero--gold {
+  background: linear-gradient(135deg, #be8a2e, #d9a441);
+  box-shadow: 0 10px 24px color-mix(in srgb, #be8a2e 40%, transparent);
+}
+
+// ── AppButton ──
+.q-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+    gap: var(--q-space-2);
+  min-height: var(--q-button-height);
+  padding-inline: var(--q-space-5);
+  border: none;
+  border-radius: var(--q-radius);
+  background: var(--q-primary);
+  color: var(--q-text-on-primary);
+  font-size: var(--q-size-md);
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: var(--q-shadow-button);
+  transition:
+    filter var(--q-transition),
+    opacity var(--q-transition),
+    transform var(--q-transition);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  &--block {
+    width: 100%;
+  }
+
+  &--outline {
+    background: transparent;
+    color: var(--q-primary);
+    border: 1.5px solid var(--q-border);
+    box-shadow: none;
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--q-primary);
+    box-shadow: none;
+    min-height: 40px;
+    padding-inline: var(--q-space-3);
+  }
+
+  &--gradient {
+    @include q-brand-gradient;
+  }
+}
+
+// ── AppTextField ──
+.q-field {
+  display: block;
+
+  &__control {
+    display: flex;
+    align-items: center;
+    gap: var(--q-space-2);
+    min-height: var(--q-field-height);
+    padding-inline: var(--q-space-3);
+    background: var(--q-field-fill);
+    border: 1.5px solid transparent;
+    border-radius: var(--q-radius);
+    transition:
+      border-color var(--q-transition),
+      background var(--q-transition);
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    color: var(--q-text-hint);
+    flex: none;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font: inherit;
+    color: var(--q-text);
+    padding-block: var(--q-space-3);
+
+    &::placeholder {
+      color: var(--q-text-hint);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__suffix {
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: none;
+    color: var(--q-text-secondary);
+    cursor: pointer;
+    padding: var(--q-space-1);
+    border-radius: var(--q-radius-sm);
+  }
+
+  &--invalid &__control,
+  &__control:focus-within {
+    background: var(--q-surface);
+  }
+
+  &__control:focus-within {
+    border-color: var(--q-primary);
+  }
+
+  &--invalid &__control {
+    border-color: var(--q-error);
+  }
+
+  &__error {
+    display: block;
+    margin-block-start: var(--q-space-1);
+    color: var(--q-error);
+    font-size: var(--q-size-sm);
+    font-weight: 700;
+  }
+}
+
+// ── AppErrorWidget / auth error box ──
+.q-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--q-space-2);
+  padding: var(--q-space-3);
+  border-radius: var(--q-radius-sm);
+  font-size: var(--q-size-sm);
+  font-weight: 700;
+  border-inline-start: 4px solid currentColor;
+
+  &--error {
+    color: var(--q-error);
+    background: color-mix(in srgb, var(--q-error) 10%, transparent);
+  }
+
+  &--success {
+    color: var(--q-success);
+    background: color-mix(in srgb, var(--q-success) 10%, transparent);
+  }
+
+  &--info {
+    color: var(--q-info);
+    background: color-mix(in srgb, var(--q-info) 10%, transparent);
+  }
+}
+
+// ── Chips / badges ──
+.q-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--q-space-1);
+  padding: 4px 12px;
+  border-radius: var(--q-radius-pill);
+  background: var(--q-primary-light);
+  color: var(--q-primary-dark);
+  font-size: var(--q-size-xs);
+  font-weight: 800;
+}
+
+// ── Nav glyph badge ──
+// The colored square each rail tile wears. `q-nav-rail` feeds the two tone
+// stops per stop; the tile itself stays neutral so the hue carries the meaning.
+q-nav-rail .glyph {
+  --tone-a: #475569;
+  --tone-b: #94a3b8;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 11px;
+  background: linear-gradient(140deg, var(--tone-a), var(--tone-b));
+  color: #fff;
+  box-shadow: 0 4px 10px -5px var(--tone-a);
+  transition:
+    transform var(--q-transition),
+    box-shadow var(--q-transition);
+}
+
+q-nav-rail .cell:not(.cell--on) .tile:hover .glyph {
+  box-shadow: 0 7px 14px -6px var(--tone-a);
+  transform: translateY(-1px);
+}
+
+// On the active tile the badge turns to a white chip, so the hue stays visible
+// against the flavor gradient behind it.
+q-nav-rail .cell--on .glyph {
+  background: #fff;
+  color: var(--tone-a);
+  box-shadow: 0 3px 8px -2px rgb(15 23 42 / 28%);
+}
+
+// ── AppShimmer ──
+.q-skeleton {
+  border-radius: var(--q-radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--q-field-fill) 25%,
+    color-mix(in srgb, var(--q-primary-light) 60%, var(--q-field-fill)) 50%,
+    var(--q-field-fill) 75%
+  );
+  background-size: 200% 100%;
+  animation: q-shimmer 1.3s ease-in-out infinite;
+  min-height: 14px;
+}
+
+@keyframes q-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+// ── AppEmptyWidget ──
+.q-empty {
+  display: grid;
+  place-items: center;
+  gap: var(--q-space-2);
+  text-align: center;
+  padding: var(--q-space-8) var(--q-space-4);
+  color: var(--q-text-secondary);
+
+  &__emoji {
+    font-size: 44px;
+    line-height: 1;
+  }
+}
