@@ -48,14 +48,14 @@ export interface ChildTab {
       .tab {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 7px;
         flex: none;
-        padding: 8px 14px;
+        padding: 9px 16px;
         border-radius: var(--q-radius-pill);
         border: 1.5px solid var(--q-border);
         background: var(--q-surface);
         color: var(--q-text-secondary);
-        font-size: var(--q-size-sm);
+        font-size: 14px;
         font-weight: 800;
         cursor: pointer;
         transition:
@@ -73,7 +73,7 @@ export interface ChildTab {
         box-shadow: var(--q-shadow-button);
       }
       .emoji {
-        font-size: 16px;
+        font-size: 18px;
         line-height: 1;
       }
     `,

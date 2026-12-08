@@ -75,11 +75,12 @@ import { ChildDevice } from '../data/parent.models';
         min-width: 0;
       }
       .lines strong {
-        font-size: var(--q-size-md);
+        font-size: 16px;
         font-weight: 900;
+        line-height: 1.35;
       }
       .lines span {
-        font-size: var(--q-size-sm);
+        font-size: 13.5px;
         color: var(--q-text-secondary);
         font-weight: 700;
       }

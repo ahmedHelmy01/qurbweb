@@ -3,6 +3,7 @@ import {
   asList,
   isRecord,
   listAt,
+  num,
   opt,
   pick,
   root,
@@ -21,6 +22,7 @@ export interface SupportConfig {
   readonly email: string;
   readonly phone: string;
   readonly latestVersion: string | null;
+  readonly homeRadiusM: number;
 }
 
 export const EMPTY_CONFIG: SupportConfig = {
@@ -28,17 +30,20 @@ export const EMPTY_CONFIG: SupportConfig = {
   email: '',
   phone: '',
   latestVersion: null,
+  homeRadiusM: 150,
 };
 
 /** The envelope is `{config: …}` on the live server; `{data: …}` is also accepted. */
 export function parseAppConfig(payload: unknown): SupportConfig {
   const outer = root(payload);
   const holder: Json = isRecord(outer['config']) ? outer['config'] : outer;
+  const radius = num(pick(holder, ['home_radius_m']), 150);
   return {
     whatsapp: str(pick(holder, ['support_whatsapp', 'whatsapp'])),
     email: str(pick(holder, ['support_email', 'email'])),
     phone: str(pick(holder, ['support_phone', 'phone'])),
     latestVersion: opt(pick(holder, ['latest_version'])),
+    homeRadiusM: radius > 0 ? radius : 150,
   };
 }
 
@@ -143,3 +148,23 @@ export const ratingBody = (stars: number, comment: string): Json => ({
   app_version: WEB_APP_VERSION,
   ...(comment === '' ? {} : { comment }),
 });
+
+/** `GET /quran-surahs` -> `{ surahs: [{ number, name, ayah_count }] }` (114 surahs). */
+export interface QuranSurah {
+  readonly number: number;
+  readonly name: string;
+  readonly ayahCount: number;
+}
+
+export function parseQuranSurahs(payload: unknown): QuranSurah[] {
+  const holder = root(payload);
+  const rows = asList(holder['surahs']);
+  const list = rows.length > 0 ? rows : listAt(payload);
+  return list
+    .map((row) => ({
+      number: num(pick(row, ['number', 'id'])),
+      name: str(pick(row, ['name', 'surah_name', 'title'])),
+      ayahCount: num(pick(row, ['ayah_count', 'ayahs'])),
+    }))
+    .filter((surah) => surah.name !== '');
+}

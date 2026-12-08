@@ -92,8 +92,9 @@ button {
 }
 
 .q-hint {
-  color: var(--q-text-hint);
+  color: var(--q-text-secondary);
   font-size: var(--q-size-sm);
+  line-height: 1.5;
 }
 
 .q-center-page {

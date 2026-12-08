@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { LocaleKeys } from '../../../core/i18n/locale-keys';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { QErrorBox } from '../../../ui/error-box';
@@ -49,10 +49,19 @@ import { QTrustNote } from '../today/trust-note';
         <p class="q-banner q-banner--success" role="status">{{ note }}</p>
       }
 
-      <q-child-share-card [sharing]="store.busyShare()" (share)="store.shareNow()" />
+      <q-child-share-card
+        [sharing]="store.busyShare()"
+        [disabled]="store.rateLimited()"
+        (share)="store.shareNow()"
+      />
 
-      @if (store.distanceFromHome() !== null) {
-        <q-child-home-status [distance]="store.distanceFromHome()" />
+      @if (store.serverHome() !== null || store.distanceFromHome() !== null) {
+        <q-child-home-status
+          [distance]="store.distanceFromHome()"
+          [radiusMeters]="store.homeRadiusM()"
+          [serverIsHome]="store.serverHome()?.isHome ?? null"
+          [placeName]="store.serverHome()?.placeName ?? null"
+        />
       }
 
       <section class="q-stack">
@@ -132,9 +141,22 @@ import { QTrustNote } from '../today/trust-note';
 export default class LocationScreen implements OnInit {
   protected readonly LocaleKeys = LocaleKeys;
   protected readonly store = inject(ChildLocationStore);
+  private readonly destroyRef = inject(DestroyRef);
 
   async ngOnInit(): Promise<void> {
-    await this.store.load();
+    if (typeof window !== 'undefined') {
+      const onFocus = () => void this.store.refreshRequests();
+      const onVisible = () => {
+        if (document.visibilityState === 'visible') void this.store.refreshRequests();
+      };
+      window.addEventListener('focus', onFocus);
+      document.addEventListener('visibilitychange', onVisible);
+      this.destroyRef.onDestroy(() => {
+        window.removeEventListener('focus', onFocus);
+        document.removeEventListener('visibilitychange', onVisible);
+      });
+    }
+    await this.store.load(true);
   }
 
   /** The Flutter tile shows the raw fix, three decimals, or an em dash. */

@@ -36,6 +36,12 @@ export class ChatStore {
     return this.loaded;
   }
 
+  /** Background 15–30s polling (`S-24`): updates thread without flashing loader. */
+  async silentRefresh(): Promise<void> {
+    const result = await this.repository.load();
+    if (result.ok) this.messages.set(result.data);
+  }
+
   /** `true` when the server took the message; the row it echoes lands at once. */
   async send(text: string): Promise<boolean> {
     const body = text.trim();

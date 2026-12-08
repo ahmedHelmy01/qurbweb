@@ -78,8 +78,23 @@ export function mapHttpError(response: HttpErrorResponse): ApiException {
 const isLocaleKey = (value: string): value is LocaleKey =>
   Object.prototype.hasOwnProperty.call(ar, value);
 
+/**
+ * A customer never needs to read «السيرفر»: backend text that names the
+ * infrastructure is rewritten before it reaches the screen. The client's own
+ * copy is already server-free — this is the guard for text the backend writes.
+ */
+const serverWord = /السيرفر|السرفر|سيرفر|سرفر|الخادم|خادم|\bserver\b/gi;
+
+const neutralize = (text: string): string =>
+  text.replace(serverWord, (match) => {
+    if (/^[a-z]/i.test(match)) {
+      return match[0] === match[0].toUpperCase() ? 'Service' : 'service';
+    }
+    return 'النظام';
+  });
+
 export function resolveMessage(message: string, i18n: I18nService): string {
-  return isLocaleKey(message) ? i18n.t(message) : message;
+  return isLocaleKey(message) ? i18n.t(message) : neutralize(message);
 }
 
 /** The single reason a batch of reads failed: the first read that did not answer. */

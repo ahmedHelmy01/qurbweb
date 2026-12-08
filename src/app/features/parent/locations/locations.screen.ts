@@ -82,6 +82,7 @@ export default class LocationsScreen implements OnInit {
   protected readonly activeChildId = this.store.activeId;
   protected readonly activeChildName = computed(() => this.store.activeChild()?.name ?? '');
 
+  protected readonly activeSpot = signal<Coordinate | null>(null);
   protected readonly spots = signal<readonly Coordinate[]>([]);
   protected readonly crossings = signal<readonly Crossing[]>([]);
   protected readonly placeList = signal<readonly Place[]>([]);
@@ -91,9 +92,14 @@ export default class LocationsScreen implements OnInit {
   protected readonly addingPlace = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly liveSpot = computed(
-    () => this.spots().find((spot) => spot.childId === this.activeChildId()) ?? null,
-  );
+  protected readonly liveSpot = computed(() => {
+    const direct = this.activeSpot();
+    const child = this.store.activeChild();
+    if (direct) return child ? { ...direct, isOnline: child.isOnline } : direct;
+    const fromFamily = this.spots().find((spot) => spot.childId === this.activeChildId()) ?? null;
+    if (fromFamily && child) return { ...fromFamily, isOnline: child.isOnline };
+    return fromFamily;
+  });
 
   async ngOnInit(): Promise<void> {
     await this.store.load();
@@ -104,10 +110,20 @@ export default class LocationsScreen implements OnInit {
   async select(id: string): Promise<void> {
     this.store.select(id);
     this.status.set(null);
+    this.activeSpot.set(null);
     await this.loadChildScoped();
   }
 
   private async loadLive(): Promise<void> {
+    const id = this.activeChildId();
+    const child = this.store.activeChild();
+    if (id) {
+      const one = await this.repository.childLocation(id, child?.name ?? '', child?.isOnline ?? false);
+      if (one.ok) {
+        this.activeSpot.set(one.data);
+        return;
+      }
+    }
     const result = await this.repository.coordinates();
     if (result.ok) this.spots.set(result.data);
     else this.show(result.error.message, LocaleKeys.parentLocation.errLive);
@@ -122,8 +138,13 @@ export default class LocationsScreen implements OnInit {
   private async loadChildScoped(): Promise<void> {
     const id = this.activeChildId();
     if (!id) return;
-    const result = await this.repository.crossings(id);
-    if (result.ok) this.crossings.set(result.data);
+    const child = this.store.activeChild();
+    const [crossings, location] = await Promise.all([
+      this.repository.crossings(id),
+      this.repository.childLocation(id, child?.name ?? '', child?.isOnline ?? false),
+    ]);
+    if (crossings.ok) this.crossings.set(crossings.data);
+    if (location.ok) this.activeSpot.set(location.data);
   }
 
   async reassure(): Promise<void> {

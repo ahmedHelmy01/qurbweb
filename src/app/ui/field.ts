@@ -40,6 +40,7 @@ import { QIcon } from './icon';
           [placeholder]="placeholder()"
           [attr.aria-label]="placeholder()"
           [attr.autocomplete]="autocomplete()"
+          [attr.list]="listId()"
           [value]="model()"
           [disabled]="isDisabled()"
           (input)="onInput($event)"
@@ -68,6 +69,7 @@ export class QField implements ControlValueAccessor, AfterViewInit {
   readonly type = input<'text' | 'email' | 'password' | 'tel'>('text');
   readonly placeholder = input('');
   readonly autocomplete = input('off');
+  readonly listId = input<string | null>(null);
   /** Server-side error for this control — wins over the validator message. */
   readonly serverError = input<string | null>(null);
 

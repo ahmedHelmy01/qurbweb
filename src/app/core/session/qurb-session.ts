@@ -2,7 +2,6 @@ export type QurbRole = 'parent' | 'child';
 
 export interface QurbSession {
   token: string;
-  refreshToken?: string | null;
   userId: string;
   role: QurbRole;
   name?: string | null;
@@ -47,7 +46,6 @@ export function parseQurbSession(payload: unknown, role: QurbRole): QurbSession 
 
   return {
     token: str(root['token']) ?? str(root['access_token']) ?? str(root['accessToken']) ?? '',
-    refreshToken: str(root['refresh_token']) ?? str(root['refreshToken']),
     userId,
     role,
     name: str(user?.['name']) ?? str(root['name']),

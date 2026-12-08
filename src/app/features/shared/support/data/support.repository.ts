@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { LocaleKeys } from '../../../../core/i18n/locale-keys';
 import { callApi } from '../../../../core/network/call-api';
-import { parseAppConfig, parseFaqs, parsePrayerTimes, ratingBody } from './support.models';
+import { parseAppConfig, parseFaqs, parsePrayerTimes, parseQuranSurahs, ratingBody } from './support.models';
 import { SupportRemote } from './support.remote';
 
 /** `shared_repository.dart:34-…`: the same four reads with the same fallbacks. */
@@ -30,5 +30,9 @@ export class SupportRepository {
 
   prayerTimes() {
     return callApi(this.remote.prayerTimes(), parsePrayerTimes, this.errors.prayerTimes);
+  }
+
+  quranSurahs() {
+    return callApi(this.remote.quranSurahs(), parseQuranSurahs, LocaleKeys.common.error);
   }
 }

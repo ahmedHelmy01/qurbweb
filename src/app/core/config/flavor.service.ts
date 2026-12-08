@@ -7,9 +7,8 @@ const META_COLOR: Record<QurbFlavor, string> = {
 };
 
 /**
- * The Flutter app ships two APKs, each with its own `config_*.json`. On the web
- * one build serves both, so the route tree decides which palette is active by
- * flipping `data-flavor` on `<html>` — every token then swaps with it.
+ * One web build serves both roles. The route tree decides which palette is
+ * active by flipping `data-flavor` on `<html>` — every token then swaps with it.
  */
 @Injectable({ providedIn: 'root' })
 export class FlavorService {

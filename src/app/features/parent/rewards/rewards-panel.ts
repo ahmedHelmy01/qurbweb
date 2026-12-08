@@ -126,7 +126,13 @@ export class QRewardCatalogue {
     } @else {
       <div class="rows">
         @for (ask of requests(); track ask.id) {
-          <q-reward-row emoji="🔥" [wait]="true" [accent]="REQUEST_ACCENT" [title]="line(ask)">
+          <q-reward-row
+            [emoji]="ask.iconEmoji || '🎁'"
+            [wait]="true"
+            [accent]="REQUEST_ACCENT"
+            [title]="line(ask)"
+            [notes]="notes(ask)"
+          >
             <button
               type="button"
               class="yes"
@@ -166,5 +172,11 @@ export class QRewardInbox {
       childName: ask.childName,
       reward: ask.rewardTitle,
     });
+  }
+
+  protected notes(ask: RewardRequest): string[] {
+    return ask.pointsSpent === null
+      ? []
+      : [this.i18n.t(LocaleKeys.parentRewardForm.pointsSpent, { points: String(ask.pointsSpent) })];
   }
 }

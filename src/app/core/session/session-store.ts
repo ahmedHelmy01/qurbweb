@@ -3,7 +3,6 @@ import { QurbRole, QurbSession, hasSessionToken } from './qurb-session';
 
 const KEYS = {
   token: 'qurb.token',
-  refresh: 'qurb.refresh_token',
   userId: 'qurb.user_id',
   profile: 'qurb.profile',
   loggedIn: 'qurb.logged_in',
@@ -44,7 +43,6 @@ export class SessionStore {
 
   save(session: QurbSession): void {
     this.storage.setItem(KEYS.token, session.token);
-    if (session.refreshToken) this.storage.setItem(KEYS.refresh, session.refreshToken);
     this.storage.setItem(KEYS.userId, session.userId);
     this.storage.setItem(KEYS.role, session.role);
     this.storage.setItem(
@@ -119,7 +117,6 @@ export class SessionStore {
     const profile = readProfile(this.storage.getItem(KEYS.profile));
     return {
       token,
-      refreshToken: this.storage.getItem(KEYS.refresh),
       userId: this.storage.getItem(KEYS.userId) ?? '',
       role: role === 'child' ? 'child' : 'parent',
       ...profile,

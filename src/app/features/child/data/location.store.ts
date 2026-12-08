@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { LocaleKey, LocaleKeys } from '../../../core/i18n/locale-keys';
+import { ApiErrorType } from '../../../core/network/api-exception';
 import { resolveMessage } from '../../../core/network/error-mapper';
 import {
   BrowserLocation,
@@ -8,15 +9,21 @@ import {
   distanceMeters,
   geoFailureMessage,
 } from '../../../core/geo/browser-location';
+import { SupportStore } from '../../shared/support/data/support.store';
 import { ChildLocationRequest, ChildPlace } from './child.models';
 import { ChildRepository } from './child.repository';
 
 type Body = Record<string, unknown>;
 
+export interface ServerHomeReply {
+  readonly isHome: boolean;
+  readonly placeName: string | null;
+}
+
 /**
  * `child_location_screen.dart` + `ChildActions`: the pending parent requests,
  * the family places and the two writes that answer them. The server is the only
- * record of a share — nothing is shown as sent before `POST /child/location/update`
+ * record of a share — nothing is shown as sent before `POST /child/location`
  * lands.
  */
 @Injectable({ providedIn: 'root' })
@@ -24,6 +31,7 @@ export class ChildLocationStore {
   private readonly repository = inject(ChildRepository);
   private readonly browser = inject(BrowserLocation);
   private readonly i18n = inject(I18nService);
+  private readonly support = inject(SupportStore);
 
   readonly places = signal<readonly ChildPlace[]>([]);
   readonly requests = signal<readonly ChildLocationRequest[]>([]);
@@ -32,9 +40,13 @@ export class ChildLocationStore {
   readonly error = signal<string | null>(null);
   readonly cheer = signal<string | null>(null);
   readonly busyShare = signal(false);
+  readonly rateLimited = signal(false);
   readonly busyAnswer = signal<string | null>(null);
   /** The last fix the browser handed over, kept so the home card can compare. */
   readonly lastFix = signal<GeoFix | null>(null);
+  /** `is_home` and `place_name` returned directly by `POST /child/location`. */
+  readonly serverHome = signal<ServerHomeReply | null>(null);
+  readonly homeRadiusM = computed(() => this.support.config().homeRadiusM);
 
   /** The `isHome` row, else the first place that actually carries coordinates. */
   readonly home = computed(() => {
@@ -47,9 +59,7 @@ export class ChildLocationStore {
   });
 
   /**
-   * Meters from the fix the child just sent to the saved home. The Flutter card
-   * compares the stored home row to itself, which always reads «في البيت»; on
-   * the web the only honest second point is the last share.
+   * Meters from the fix the child just sent to the saved home.
    */
   readonly distanceFromHome = computed(() => {
     const home = this.home();
@@ -61,6 +71,7 @@ export class ChildLocationStore {
   private inflight: Promise<void> | null = null;
 
   load(force = false): Promise<void> {
+    void this.support.load();
     if (!force && this.inflight) return this.inflight;
     if (!force && this.placesLoaded()) return Promise.resolve();
     const request = this.fetch().finally(() => {
@@ -74,9 +85,14 @@ export class ChildLocationStore {
     await this.fetch();
   }
 
+  async refreshRequests(): Promise<void> {
+    const requests = await this.repository.locationRequests();
+    if (requests.ok) this.requests.set(requests.data);
+  }
+
   /** «شارك الآن» — a fix from the browser, then one POST. No request id. */
   async shareNow(): Promise<void> {
-    if (this.busyShare()) return;
+    if (this.busyShare() || this.rateLimited()) return;
     this.busyShare.set(true);
     this.cheer.set(null);
     const fix = await this.position();
@@ -87,17 +103,21 @@ export class ChildLocationStore {
     const result = await this.repository.shareLocation(this.body(fix));
     this.busyShare.set(false);
     if (!result.ok) {
+      if (result.error.type === ApiErrorType.rateLimited || result.error.statusCode === 429) {
+        this.rateLimited.set(true);
+      }
       this.fail(result.error.message, LocaleKeys.childApp.errLocationSend);
       return;
     }
+    this.rateLimited.set(false);
+    this.serverHome.set(result.data);
     this.cheer.set(this.i18n.t(LocaleKeys.childApp.locSharedOk));
     await this.fetch();
   }
 
   /**
    * Answers a parent: ack, publish the position with the request id, then
-   * resolve the request. The last call is best-effort — the fix is already
-   * stored, so a missing respond endpoint must not fail the share.
+   * resolve the request.
    */
   async answer(requestId: string): Promise<void> {
     if (this.busyAnswer() !== null) return;
@@ -118,9 +138,13 @@ export class ChildLocationStore {
     const sent = await this.repository.shareLocation(this.body(fix, requestId));
     this.busyAnswer.set(null);
     if (!sent.ok) {
+      if (sent.error.type === ApiErrorType.rateLimited || sent.error.statusCode === 429) {
+        this.rateLimited.set(true);
+      }
       this.fail(sent.error.message, LocaleKeys.childApp.errLocationSend);
       return;
     }
+    this.serverHome.set(sent.data);
     void this.repository.respondLocationRequest(requestId, {
       lat: fix.latitude,
       lng: fix.longitude,

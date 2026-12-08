@@ -48,13 +48,10 @@ const WebLocaleKeys = {
     groupMine: 'nav.group_mine',
     groupAccount: 'nav.group_account',
   },
-  mockFallback: {
-    title: 'mock_fallback.title',
-    body: 'mock_fallback.body',
-  },
   // Flutter's add-reward sheet ignores an empty name; the web form says why.
   parentRewardForm: {
     nameRequired: 'parent_reward.name_required',
+    pointsSpent: 'parent_reward.points_spent',
   },
   // The manage-children tile shows fields Flutter keeps on other screens.
   parentChildCard: {
@@ -152,7 +149,6 @@ export const LocaleKeys = {
   coParent: WebLocaleKeys.coParent,
   account: WebLocaleKeys.account,
   nav: WebLocaleKeys.nav,
-  mockFallback: WebLocaleKeys.mockFallback,
   parentRewardForm: WebLocaleKeys.parentRewardForm,
   parentChildCard: WebLocaleKeys.parentChildCard,
   parentSessions: { ...PortedLocaleKeys.parentSessions, ...WebLocaleKeys.parentSessions },

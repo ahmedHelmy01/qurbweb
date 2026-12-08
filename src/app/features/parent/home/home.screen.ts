@@ -76,7 +76,7 @@ import { QWeekPreview } from './week-preview';
       />
 
       <section class="q-stack">
-        <q-section-title [title]="LocaleKeys.parentHome.childrenSection | q" />
+        <q-section-title [title]="LocaleKeys.parentHome.childrenSection | q" [sub]="LocaleKeys.parentHome.childrenHint | q" emoji="👨‍👩‍👧" />
         <div class="grid">
           @for (child of childList(); track child.id) {
             <q-child-card [child]="child" (selected)="select($event)" />
@@ -85,7 +85,7 @@ import { QWeekPreview } from './week-preview';
       </section>
 
       <section class="q-stack">
-        <q-section-title [title]="LocaleKeys.parentHome.reportsSection | q" />
+        <q-section-title [title]="LocaleKeys.parentHome.reportsSection | q" [sub]="LocaleKeys.parentHome.reportsHint | q" emoji="📊" />
         <q-week-preview [children]="report()?.children ?? []" />
       </section>
 
@@ -93,6 +93,7 @@ import { QWeekPreview } from './week-preview';
         <q-section-title
           [title]="LocaleKeys.parentHome.momentsSection | q"
           [sub]="activeChildName()"
+          emoji="✨"
         />
         <q-moments [items]="achievements()" />
       </section>
@@ -101,12 +102,13 @@ import { QWeekPreview } from './week-preview';
         <q-section-title
           [title]="LocaleKeys.parentHome.trustSection | q"
           [sub]="activeChildName()"
+          emoji="🛡️"
         />
         <q-trust [items]="devices()" (detach)="detach($event)" />
       </section>
 
       <section class="q-stack">
-        <q-section-title [title]="LocaleKeys.parentHome.activitySection | q" />
+        <q-section-title [title]="LocaleKeys.parentHome.activitySection | q" emoji="🔔" />
         <q-activity-feed
           [items]="feed.items()"
           [emptyKey]="LocaleKeys.parentDashboard.activityEmpty"

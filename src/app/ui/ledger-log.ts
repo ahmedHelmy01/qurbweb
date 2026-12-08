@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '../core/i18n/i18n.service';
 import { LocaleKey, LocaleKeys } from '../core/i18n/locale-keys';
 import { TranslatePipe } from '../core/i18n/translate.pipe';
+import { QuranSurahsStore } from '../features/child/data/quran-surahs.store';
 import { QButton } from './button';
 import { ChipOption, QChipSelect } from './chip-select';
 import { QField } from './field';
@@ -47,7 +48,19 @@ import { LedgerPort } from './ledger';
           }
         </div>
       } @else {
-        <q-field [placeholder]="nameHint()" [(ngModel)]="surah" name="surah" />
+        <q-field
+          [placeholder]="nameHint()"
+          [listId]="surahs().length > 0 ? 'q-quran-surahs' : null"
+          [(ngModel)]="surah"
+          name="surah"
+        />
+        @if (surahs().length > 0) {
+          <datalist id="q-quran-surahs">
+            @for (item of surahs(); track item.number) {
+              <option [value]="item.name">{{ item.number }} · {{ item.name }} ({{ item.ayahCount }})</option>
+            }
+          </datalist>
+        }
       }
 
       <div class="field">
@@ -114,10 +127,17 @@ import { LedgerPort } from './ledger';
     `,
   ],
 })
-export class QLedgerLog {
+export class QLedgerLog implements OnInit {
   readonly port = input.required<LedgerPort>();
   protected readonly LocaleKeys = LocaleKeys;
   private readonly i18n = inject(I18nService);
+  private readonly surahsStore = inject(QuranSurahsStore);
+
+  protected readonly surahs = this.surahsStore.surahs;
+
+  ngOnInit(): void {
+    if (this.isHifz()) void this.surahsStore.load();
+  }
 
   protected surah = '';
   protected draft = '';

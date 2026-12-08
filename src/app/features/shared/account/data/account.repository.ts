@@ -20,7 +20,7 @@ export interface ProfilePatch {
   email?: string;
 }
 
-/** `shared_remote.dart` parity for the identity + health calls. */
+/** `shared_remote.dart` parity for the identity calls. */
 @Injectable({ providedIn: 'root' })
 export class AccountRepository {
   private readonly api = inject(ApiService);
@@ -65,17 +65,5 @@ export class AccountRepository {
 
     const reread = await this.loadIdentity('parent');
     return reread.ok ? reread : saved;
-  }
-
-  /** Splash uses this to tell "no internet" apart from "server down". */
-  async health(): Promise<boolean> {
-    try {
-      const payload = await firstValueFrom(
-        this.api.get<{ status?: string }>(sharedEndpoints.health),
-      );
-      return payload?.status === 'ok';
-    } catch {
-      return false;
-    }
   }
 }

@@ -84,7 +84,7 @@ function normalize(text: string): string {
           <q-brand-mark [size]="22" />
         </span>
         <span class="name">
-          <strong>QURB</strong>
+          <strong>WESAL</strong>
           <small>{{ tagline() | q }}</small>
         </span>
       </div>

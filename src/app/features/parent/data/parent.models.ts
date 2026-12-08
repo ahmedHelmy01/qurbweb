@@ -195,6 +195,8 @@ export interface RewardRequest {
   readonly id: string;
   readonly rewardTitle: string;
   readonly childName: string;
+  readonly iconEmoji: string | null;
+  readonly pointsSpent: number | null;
   readonly status: string;
 }
 

@@ -8,14 +8,13 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { resolveMessage } from '../../../core/network/error-mapper';
 import { QurbRole, QurbIdentity } from '../../../core/session/qurb-session';
-import { SessionStore } from '../../../core/session/session-store';
 import { AuthStore } from '../../auth/auth.store';
 import { AccountRepository } from './data/account.repository';
 import { QProfileEditCard } from './profile-edit-card';
 
 /**
- * P1 landing screen for both flavors: it shows what the backend really returned
- * from `GET /me` / `GET /child/profile`. P2 replaces it with the role shells.
+ * Role-shared account screen: it shows what the backend really returned from
+ * `GET /me` / `GET /child/profile`, with only editable, real fields.
  */
 @Component({
   selector: 'q-account-screen',
@@ -48,20 +47,6 @@ import { QProfileEditCard } from './profile-edit-card';
         <div class="row">
           <dt>{{ 'account.phone' | q }}</dt>
           <dd>{{ identity()?.phone ?? '—' }}</dd>
-        </div>
-        <div class="row">
-          <dt>{{ 'account.timezone' | q }}</dt>
-          <dd>{{ identity()?.timezone ?? '—' }}</dd>
-        </div>
-        @if (deviceId(); as device) {
-          <div class="row">
-            <dt>{{ 'account.device_id' | q }}</dt>
-            <dd class="mono">{{ device }}</dd>
-          </div>
-        }
-        <div class="row">
-          <dt>{{ 'account.health' | q }}</dt>
-          <dd>{{ (online() ? 'account.health_ok' : 'account.health_down') | q }}</dd>
         </div>
       </dl>
 
@@ -139,11 +124,6 @@ import { QProfileEditCard } from './profile-edit-card';
         display: block;
         margin-block-start: 14px;
       }
-      .mono {
-        font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-        font-size: var(--q-size-xs);
-        word-break: break-all;
-      }
       .actions {
         display: flex;
         gap: 12px;
@@ -160,14 +140,11 @@ export default class AccountScreen implements OnInit {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthStore);
   private readonly accounts = inject(AccountRepository);
-  private readonly sessions = inject(SessionStore);
   private readonly i18n = inject(I18nService);
 
   protected readonly role: QurbRole = this.route.snapshot.data['role'] ?? 'parent';
 
   protected readonly identity = signal<QurbIdentity>({});
-  protected readonly deviceId = signal<string | null>(null);
-  protected readonly online = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -178,14 +155,9 @@ export default class AccountScreen implements OnInit {
   protected async reload(): Promise<void> {
     this.busy.set(true);
     this.error.set(null);
-    const [result, health] = await Promise.all([
-      this.accounts.loadIdentity(this.role),
-      this.accounts.health(),
-    ]);
+    const result = await this.accounts.loadIdentity(this.role);
     if (result.ok) this.identity.set(result.data);
     else this.error.set(resolveMessage(result.error.message, this.i18n));
-    this.online.set(health);
-    this.deviceId.set(this.sessions.readDeviceId(this.role));
     this.busy.set(false);
   }
 

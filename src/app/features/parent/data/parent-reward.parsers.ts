@@ -76,6 +76,8 @@ export function parseRewardRequests(payload: unknown): RewardRequest[] {
             pick(row, ['reward_title', 'rewardTitle', 'title']),
         ),
         childName: str(child['name'] ?? row['child_name'] ?? row['childName']),
+        iconEmoji: opt(pick(row, ['icon_emoji', 'emoji']) ?? reward['icon_emoji']),
+        pointsSpent: optNum(pick(row, ['points_spent', 'points_cost', 'cost_points'])),
         status: str(row['status'], 'pending'),
       };
     })

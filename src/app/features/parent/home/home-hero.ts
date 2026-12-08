@@ -42,32 +42,44 @@ import { QMeter } from '../../../ui/meter';
       .lines {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 5px;
         min-width: 0;
       }
       .count {
         inline-size: fit-content;
-        padding: 3px 10px;
+        padding: 4px 11px;
         border-radius: var(--q-radius-pill);
-        background: rgba(255, 255, 255, 0.18);
-        font-size: var(--q-size-xs);
+        background: rgba(255, 255, 255, 0.2);
+        font-size: 12.5px;
         font-weight: 800;
+        letter-spacing: 0.1px;
       }
       .score {
-        font-size: 38px;
+        font-size: 44px;
         font-weight: 900;
         line-height: 1;
         flex: none;
       }
       .score small {
-        font-size: 18px;
+        font-size: 20px;
         font-weight: 800;
       }
       .hint {
         margin-block-start: var(--q-space-3);
-        font-size: var(--q-size-sm);
-        opacity: 0.9;
+        font-size: 13.5px;
+        opacity: 0.95;
         font-weight: 700;
+      }
+      .q-hero__eyebrow {
+        font-size: 14px;
+        font-weight: 800;
+        opacity: 0.95;
+      }
+      .q-hero__title {
+        font-size: 26px;
+        font-weight: 900;
+        line-height: 1.3;
+        letter-spacing: -0.3px;
       }
     `,
   ],

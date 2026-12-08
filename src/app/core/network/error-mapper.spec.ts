@@ -58,6 +58,11 @@ describe('resolveMessage', () => {
     expect(resolveMessage('الكود ده اتستخدم قبل كده', i18n)).toBe('الكود ده اتستخدم قبل كده');
   });
 
+  it('never prints the infrastructure word even when the backend wrote it', () => {
+    expect(resolveMessage('السيرفر لا يستجيب', i18n)).toBe('النظام لا يستجيب');
+    expect(resolveMessage('Server is down', i18n)).toBe('Service is down');
+  });
+
   it('follows the active language', () => {
     i18n.setLang('en');
     expect(resolveMessage('common.no_internet', i18n)).toBe('No internet connection');

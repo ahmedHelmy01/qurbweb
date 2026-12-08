@@ -53,21 +53,23 @@ import { Achievement } from '../data/parent.models';
       .tile {
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 4px;
         text-align: center;
         align-items: center;
+        justify-content: center;
       }
       .emoji {
-        font-size: 30px;
+        font-size: 34px;
         line-height: 1;
       }
       .tile strong {
-        font-size: var(--q-size-sm);
+        font-size: 15px;
         font-weight: 900;
+        line-height: 1.35;
       }
       .sub,
       .when {
-        font-size: var(--q-size-xs);
+        font-size: 12.5px;
       }
       .when {
         color: var(--q-text-hint);

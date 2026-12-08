@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { QOfflineOverlay } from './core/network/offline-overlay';
-import { QMockFallbackBanner } from './core/mock/mock-fallback-banner';
 import { QToastOutlet } from './ui/toast-outlet';
 
 /**
@@ -13,7 +12,7 @@ import { QToastOutlet } from './ui/toast-outlet';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, QOfflineOverlay, QMockFallbackBanner, QToastOutlet],
+  imports: [RouterOutlet, QOfflineOverlay, QToastOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

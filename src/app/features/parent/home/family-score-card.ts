@@ -8,6 +8,9 @@ import { QPulse } from '../../../ui/pulse';
  * `FamilyScoreCard`: the weekly family pulse — one score, the change against
  * last week, and seven bars. `delta` arrives pre-formatted from the server, so
  * the sign decides the colour and nothing here recomputes a percentage.
+ *
+ * A zero delta is not a badge: it is hidden, and an all-zero week shows the
+ * honest «النبض هيظهر هنا» line instead of «+0%».
  */
 @Component({
   selector: 'q-family-score-card',
@@ -17,16 +20,22 @@ import { QPulse } from '../../../ui/pulse';
     <div class="q-card">
       <div class="top">
         <div class="lines">
-          <h3>{{ 'parent_home.family_score' | q }}</h3>
-          <span class="q-hint">{{ 'parent_home.family_score_sub' | q }}</span>
+          <h3 class="title">{{ 'parent_home.family_score' | q }}</h3>
+          <span class="sub">{{ 'parent_home.family_score_sub' | q }}</span>
         </div>
-        <span class="delta" [class.delta--up]="isUp()">{{ delta() }}</span>
+        @if (showDelta()) {
+          <span class="delta" [class.delta--up]="isUp()">{{ delta() }}</span>
+        }
       </div>
 
       <div class="figure">
         <strong>{{ score() }}%</strong>
         <span>{{ 'parent_dashboard.follow_progress' | q }}</span>
       </div>
+
+      <p class="hint">
+        {{ (score() > 0 ? 'parent_dashboard.family_hint' : 'parent_home.score_empty') | q }}
+      </p>
 
       <q-pulse [values]="pulse()" [label]="pulseCountLabel()" />
     </div>
@@ -47,6 +56,17 @@ import { QPulse } from '../../../ui/pulse';
         flex-direction: column;
         gap: 2px;
       }
+      .title {
+        font-size: 18px;
+        font-weight: 900;
+        line-height: 1.35;
+        color: var(--q-text);
+      }
+      .sub {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--q-text-secondary);
+      }
       .delta {
         flex: none;
         padding: 4px 10px;
@@ -64,18 +84,25 @@ import { QPulse } from '../../../ui/pulse';
         display: flex;
         align-items: baseline;
         gap: var(--q-space-2);
-        margin-block: var(--q-space-3) var(--q-space-4);
+        margin-block: var(--q-space-3) var(--q-space-2);
       }
       .figure strong {
-        font-size: 34px;
+        font-size: 38px;
         font-weight: 900;
         color: var(--q-primary);
         line-height: 1;
       }
       .figure span {
         color: var(--q-text-secondary);
-        font-size: var(--q-size-sm);
+        font-size: 13.5px;
         font-weight: 700;
+      }
+      .hint {
+        margin-block-end: var(--q-space-3);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--q-text-hint);
+        line-height: 1.6;
       }
     `,
   ],
@@ -86,6 +113,14 @@ export class QFamilyScoreCard {
   readonly score = input(0);
   readonly delta = input('');
   readonly pulse = input<readonly number[]>([]);
+
+  /** `+0%` / `0%` / empty are noise, not a weekly change. */
+  protected readonly showDelta = computed(() => {
+    const text = this.delta().trim();
+    if (!text) return false;
+    const numeric = Number(text.replace(/[^\d.-]/g, ''));
+    return Number.isFinite(numeric) ? numeric !== 0 : true;
+  });
 
   protected readonly isUp = computed(
     () => !this.delta().includes('−') && !this.delta().startsWith('-'),

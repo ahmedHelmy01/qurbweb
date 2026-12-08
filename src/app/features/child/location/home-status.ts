@@ -3,12 +3,10 @@ import { I18nService } from '../../../core/i18n/i18n.service';
 import { LocaleKeys } from '../../../core/i18n/locale-keys';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
-/** Inside this many meters of the saved home the child counts as «في البيت». */
-const AT_HOME_METERS = 150;
-
 /**
- * `ChildHomeStatusCard`: the one card that tells the child whether the fix they
- * just sent landed at home, and how far from it when it did not.
+ * `ChildHomeStatusCard`: tells the child whether the fix they just sent
+ * landed at home (using the server's `is_home` / `place_name`, or `home_radius_m`
+ * from `app-config`), and how far from it when it did not.
  */
 @Component({
   selector: 'q-child-home-status',
@@ -19,11 +17,14 @@ const AT_HOME_METERS = 150;
       <span class="badge" aria-hidden="true">{{ atHome() ? '🏠' : '📍' }}</span>
       <div class="lines">
         <strong>
-          {{ (atHome() ? LocaleKeys.childApp.locAtHome : LocaleKeys.childApp.locNotHome) | q }}
+          {{
+            placeName() ||
+              ((atHome() ? LocaleKeys.childApp.locAtHome : LocaleKeys.childApp.locNotHome) | q)
+          }}
         </strong>
         <span class="q-muted">
           @if (atHome()) {
-            {{ LocaleKeys.childApp.locNearHome | q: { meters: AT_HOME_METERS } }}
+            {{ LocaleKeys.childApp.locNearHome | q: { meters: radiusMeters() } }}
           } @else {
             {{ LocaleKeys.childApp.locAwayHome | q: { distance: label() } }}
           }
@@ -83,14 +84,18 @@ const AT_HOME_METERS = 150;
 })
 export class QChildHomeStatus {
   protected readonly LocaleKeys = LocaleKeys;
-  protected readonly AT_HOME_METERS = AT_HOME_METERS;
   private readonly i18n = inject(I18nService);
 
   readonly distance = input<number | null>(null);
+  readonly radiusMeters = input(150);
+  readonly serverIsHome = input<boolean | null>(null);
+  readonly placeName = input<string | null>(null);
 
-  protected readonly atHome = computed(
-    () => this.distance() !== null && this.distance()! <= AT_HOME_METERS,
-  );
+  protected readonly atHome = computed(() => {
+    const server = this.serverIsHome();
+    if (server !== null) return server;
+    return this.distance() !== null && this.distance()! <= this.radiusMeters();
+  });
 
   /** Below a kilometre the copy counts meters, above it counts kilometres. */
   protected readonly label = computed(() => {

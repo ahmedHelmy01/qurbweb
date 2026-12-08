@@ -29,12 +29,11 @@ describe('parseQurbSession', () => {
 
   it('accepts the wrapped payload and the other token/id spellings', () => {
     const session = parseQurbSession(
-      { data: { access_token: 't-2', refresh_token: 'r-2', user: { user_id: 'u-9' } } },
+      { data: { access_token: 't-2', user: { user_id: 'u-9' } } },
       'child',
     );
 
     expect(session.token).toBe('t-2');
-    expect(session.refreshToken).toBe('r-2');
     expect(session.userId).toBe('u-9');
     expect(session.role).toBe('child');
   });

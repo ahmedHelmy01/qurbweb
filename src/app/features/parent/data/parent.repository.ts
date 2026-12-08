@@ -13,6 +13,7 @@ import {
 } from './parent-progress.parsers';
 import {
   parseChecklist,
+  parseChildLastKnownLocation,
   parseChildren,
   parseCoordinates,
   parseCrossings,
@@ -73,6 +74,13 @@ export class ParentRepository {
   }
   coordinates() {
     return callApi(this.remote.coordinates(), parseCoordinates, LocaleKeys.parentLocation.errLive);
+  }
+  childLocation(childId: string, childName = '', isOnline = false) {
+    return callApi(
+      this.remote.childLocation(childId),
+      (payload) => parseChildLastKnownLocation(payload, childId, childName, isOnline),
+      LocaleKeys.parentLocation.errLive,
+    );
   }
   crossings(childId: string) {
     return callApi(

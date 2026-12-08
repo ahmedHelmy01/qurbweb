@@ -202,6 +202,33 @@ export const parseCoordinates = (payload: unknown): Coordinate[] =>
     };
   });
 
+/**
+ * `GET /children/{id}/location` answers `{ last_known: { lat, lng, address,
+ * recorded_at, age_minutes } | null }`. Returns `null` when the child has never shared.
+ */
+export function parseChildLastKnownLocation(
+  payload: unknown,
+  childId: string,
+  childName = '',
+  isOnline = false,
+): Coordinate | null {
+  const holder = root(payload);
+  const raw = holder['last_known'];
+  if (raw === null || raw === undefined || !isRecord(raw)) return null;
+  const lat = optNum(pick(raw, ['lat', 'latitude']));
+  const lng = optNum(pick(raw, ['lng', 'longitude']));
+  if (lat === null || lng === null) return null;
+  return {
+    childId,
+    name: childName,
+    lat,
+    lng,
+    address: opt(pick(raw, ['address', 'address_label'])),
+    at: opt(pick(raw, ['recorded_at', 'last_seen_at', 'updated_at'])),
+    isOnline,
+  };
+}
+
 /** `FamilyCoordinate.fromJson` looks one level into child/member/user/data. */
 const nestedOwner = (row: Json): Json => {
   for (const key of ['child', 'member', 'user', 'data']) {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { LocaleKeys } from '../../../core/i18n/locale-keys';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { QIcon } from '../../../ui/icon';
@@ -81,6 +81,7 @@ import { ChatStore } from './data/chat.store';
 export default class ChatScreen implements OnInit {
   protected readonly LocaleKeys = LocaleKeys;
   private readonly store = inject(ChatStore);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Stable references, so the thread does not rebuild its rows on every tick. */
   protected readonly isMine = (message: ChatMessage): boolean => this.store.isMine(message);
@@ -89,6 +90,9 @@ export default class ChatScreen implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.store.load();
+    // S-24: polling every 20s only while the chat screen is open.
+    const timer = setInterval(() => void this.store.silentRefresh(), 20_000);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
   }
 
   /** The composer already cleared the draft; a refused send only shows the error. */

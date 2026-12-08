@@ -4,6 +4,7 @@ import { LocaleKey, LocaleKeys } from '../../../core/i18n/locale-keys';
 import { callApi } from '../../../core/network/call-api';
 import { ApiResult, apiSuccess } from '../../../core/network/api-result';
 import { ApiException, ApiErrorType } from '../../../core/network/api-exception';
+import { opt, root } from '../../../core/network/json';
 import { ChildRemote } from './child.remote';
 import { ServerOp } from './child-outbox';
 import { parseSyncBatch } from './child-sync.parsers';
@@ -72,7 +73,13 @@ export class ChildRepository {
   shareLocation(body: Body) {
     return callApi(
       this.remote.updateLocation(body),
-      () => true,
+      (payload) => {
+        const holder = root(payload);
+        return {
+          isHome: holder['is_home'] === true,
+          placeName: opt(holder['place_name']),
+        };
+      },
       LocaleKeys.childApp.errLocationSend,
     );
   }

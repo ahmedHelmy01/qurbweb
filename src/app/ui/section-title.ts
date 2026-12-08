@@ -1,21 +1,25 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from '@angular/core';
 
 /**
- * The web twin of the Flutter section header row: bold title, optional grey
- * subtitle and an optional text button on the trailing edge.
+ * The web twin of the Flutter section header: an emoji chip, a bold title and
+ * an optional one-line explanation. The chip is what makes the blocks on the
+ * parent home readable at a glance — the title alone used to disappear between
+ * the cards.
  */
 @Component({
   selector: 'q-section-title',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="row">
+      @if (emoji()) {
+        <span class="chip" aria-hidden="true">{{ emoji() }}</span>
+      }
       <div class="lines">
-        <h3>{{ title() }}</h3>
+        <h2 class="title">{{ title() }}</h2>
         @if (sub()) {
-          <span class="q-hint">{{ sub() }}</span>
+          <p class="sub">{{ sub() }}</p>
         }
-      </div>
-      @if (action()) {
+      </div>      @if (action()) {
         <button type="button" class="act" (click)="actionPressed.emit()">
           {{ action() }}
         </button>
@@ -30,19 +34,38 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from 
       .row {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: var(--q-space-2);
+        gap: 10px;
+      }
+      .chip {
+        display: grid;
+        place-items: center;
+        inline-size: 38px;
+        block-size: 38px;
+        border-radius: 12px;
+        background: var(--q-primary-light);
+        font-size: 19px;
+        line-height: 1;
+        flex: none;
       }
       .lines {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 1px;
         min-width: 0;
+        flex: 1;
       }
-      h3 {
-        font-size: var(--q-size-lg);
+      .title {
+        font-size: 19px;
         font-weight: 900;
+        letter-spacing: -0.2px;
+        line-height: 1.35;
         color: var(--q-text);
+      }
+      .sub {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--q-text-secondary);
       }
       .act {
         flex: none;
@@ -64,6 +87,8 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from 
 export class QSectionTitle {
   readonly title = input.required<string>();
   readonly sub = input<string>();
+  /** A single emoji shown in the tinted square before the title. */
+  readonly emoji = input<string>();
   readonly action = input<string>();
 
   @Output() readonly actionPressed = new EventEmitter<void>();

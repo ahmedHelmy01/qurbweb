@@ -4,8 +4,8 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 /**
  * `ChildHeroShareCard` + `ChildShareNowButton`: the gradient card whose white
- * pill sends one fix to `POST /child/location/update`. The pill keeps beating
- * while idle and stops the moment a share is in the air.
+ * pill sends one fix to `POST /child/location`. The pill keeps beating
+ * while idle and stops the moment a share is in the air or rate-limited (429).
  */
 @Component({
   selector: 'q-child-share-card',
@@ -19,8 +19,8 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       <button
         type="button"
         class="pill"
-        [class.pill--busy]="sharing()"
-        [disabled]="sharing()"
+        [class.pill--busy]="sharing() || disabled()"
+        [disabled]="sharing() || disabled()"
         (click)="share.emit()"
       >
         <span aria-hidden="true">{{ sharing() ? '⏳' : '📍' }}</span>
@@ -98,6 +98,7 @@ export class QChildShareCard {
   protected readonly LocaleKeys = LocaleKeys;
 
   readonly sharing = input(false);
+  readonly disabled = input(false);
 
   @Output() readonly share = new EventEmitter<void>();
 }

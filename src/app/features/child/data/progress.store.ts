@@ -112,7 +112,7 @@ export function progressLogBody(
     body[kind === 'study' ? 'subject_id' : 'sport_type_id'] =
       /^\d+$/.test(optionId) ? Number(optionId) : optionId;
   } else if (name !== '') {
-    body[kind === 'study' ? 'subject' : 'sport'] = name;
+    body[kind === 'study' ? 'subject' : 'sport_type'] = name;
   }
   return body;
 }

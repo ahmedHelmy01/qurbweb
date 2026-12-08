@@ -2,8 +2,8 @@ import { Routes } from '@angular/router';
 import { authGuard, entryGuard, flavorGuard, guestGuard } from './features/auth/auth.guard';
 
 /**
- * Two route trees, one per flavor — the web stand-in for the two Flutter apps.
- * `flavorGuard` paints the matching Qurb palette before the screen appears, so
+ * One route tree per role — the web mirror of the single app's role routing.
+ * `flavorGuard` paints the matching palette before the screen appears, so
  * `/child/*` is teal and `/parent/*` is blue with no flash between them.
  */
 export const routes: Routes = [
@@ -89,12 +89,6 @@ export const routes: Routes = [
         data: { role: 'parent' },
         canActivate: [authGuard],
         loadComponent: () => import('./features/shared/account/account.screen'),
-      },
-      {
-        path: 'security',
-        data: { role: 'parent' },
-        canActivate: [authGuard],
-        loadComponent: () => import('./features/shared/security/security.screen'),
       },
       {
         path: 'family',

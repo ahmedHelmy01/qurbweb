@@ -23,16 +23,16 @@ export const ar = {
   'co_parent.joined': 'انضممت للعيلة بنجاح ✅',
 
   'account.title': 'حسابي',
-  'account.subtitle': 'دي بياناتك المحفوظة على السيرفر',
+  'account.subtitle': 'دي بياناتك الشخصية',
   'account.role_parent': 'ولي أمر',
   'account.role_child': 'الابن',
   'account.phone': 'رقم الهاتف',
   'account.timezone': 'المنطقة الزمنية',
   'account.device_id': 'معرّف الجهاز',
   'account.load_error': 'تعذر جلب البروفايل — تحقق من الاتصال',
-  'account.health': 'حالة السيرفر',
-  'account.health_ok': 'السيرفر شغال ✅',
-  'account.health_down': 'السيرفر مش مستجيب الآن',
+  'account.health': 'حالة الاتصال',
+  'account.health_ok': 'متصل ✅',
+  'account.health_down': 'مش قادرين نوصل دلوقتي',
   'account.logout_confirm': 'هل أنت متأكد إنك عايز تخرج؟',
 
   'nav.expand': 'توسيع القائمة',
@@ -53,14 +53,13 @@ export const ar = {
   'parent_child.details_pending': 'جاري تحميل بيانات الطفل…',
   'parent_child.invite_code': 'كود الدعوة',
 
-  'mock_fallback.title': 'محاكاة محلية — الباك اند لسه مش مفعّل الخدمة دي',
-  'mock_fallback.body': 'اللي بتشوفه جاي من: {services} — الرد ده مش جاي من السيرفر',
+  'parent_reward.points_spent': 'النقط المخصومة: {points}',
 
   'parent_sessions.sport_label': 'الرياضة',
 
   // The web shows the picked child's own server report; Flutter folds the family
   // payload client-side and never calls `reports/children/{id}`.
-  'parent_reports.server_section': 'أرقام الابن المختار من السيرفر',
+  'parent_reports.server_section': 'أرقام الابن المختار',
 
   // `security_privacy_screen.dart` shows no copy for these — the reads and the
   // detach only fail in the browser, where the account list has to say why it is empty.
@@ -89,7 +88,7 @@ export const ar = {
   'parent_family.timezone_saved': 'اتحفظت منطقة الزمن ✅',
   'parent_family.timezone_required': 'اكتب منطقة زمنية زي Africa/Cairo',
   'parent_family.members_section': 'أعضاء العيلة',
-  'parent_family.members_empty': 'مفيش أعضاء ظهرولنا من السيرفر',
+  'parent_family.members_empty': 'لسه مفيش أعضاء في العيلة',
   'parent_family.remove_member': 'فك الارتباط',
   'parent_family.remove_confirm': 'العضو ده هيفقد وصوله للعيلة — تتأكد؟',
   'parent_family.member_removed': 'اتفصل من العيلة',

@@ -1,12 +1,13 @@
-{
+﻿{
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "e28fe9d3-be94-4bc7-a212-15c7f6ff181d"
   },
   "newProjectRoot": "projects",
   "projects": {
-    "qurb-web": {
+    "wesal-web": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -37,9 +38,16 @@
             "production": {
               // Optimization + Hashing are the client-side bar (see docs/SECURITY.md):
               // no source maps, no named chunks, hashed filenames. True
-              // obfuscation needs a custom builder — the server must hold the
+              // obfuscation needs a custom builder â€” the server must hold the
               // real secrets, not this bundle.
-              "optimization": true,
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              },
               "sourceMap": false,
               "namedChunks": false,
               "aot": true,
@@ -72,10 +80,10 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "qurb-web:build:production"
+              "buildTarget": "wesal-web:build:production"
             },
             "development": {
-              "buildTarget": "qurb-web:build:development"
+              "buildTarget": "wesal-web:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -87,3 +95,4 @@
     }
   }
 }
+

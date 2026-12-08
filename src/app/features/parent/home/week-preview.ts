@@ -61,17 +61,17 @@ import { ChildReport } from '../data/parent.models';
         margin-block-end: var(--q-space-3);
       }
       .head strong {
-        font-size: var(--q-size-md);
+        font-size: 16px;
         font-weight: 900;
       }
       .avatar {
         display: grid;
         place-items: center;
-        inline-size: 34px;
-        block-size: 34px;
+        inline-size: 38px;
+        block-size: 38px;
         border-radius: 50%;
         background: var(--q-primary-light);
-        font-size: 18px;
+        font-size: 20px;
       }
       .head .q-chip {
         margin-inline-start: auto;
@@ -83,7 +83,7 @@ import { ChildReport } from '../data/parent.models';
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
         gap: 6px var(--q-space-3);
-        font-size: var(--q-size-sm);
+        font-size: 13px;
         color: var(--q-text-secondary);
         font-weight: 700;
       }

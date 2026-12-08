@@ -15,7 +15,7 @@ import { Insight } from '../data/parent.models';
   imports: [TranslatePipe, QIcon, QSectionTitle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <q-section-title [title]="LocaleKeys.parentHome.aiSection | q" [sub]="LocaleKeys.parentDashboard.aiSubtitle | q" />
+    <q-section-title [title]="LocaleKeys.parentHome.aiSection | q" [sub]="LocaleKeys.parentHome.aiHint | q" emoji="🤖" />
 
     @if (items().length === 0) {
       <div class="q-card empty">
@@ -88,12 +88,13 @@ import { Insight } from '../data/parent.models';
       }
       h4 {
         margin: 0;
-        font-size: var(--q-size-md);
+        font-size: 16px;
         font-weight: 900;
+        line-height: 1.35;
       }
       p {
-        font-size: var(--q-size-sm);
-        line-height: 1.5;
+        font-size: 13.5px;
+        line-height: 1.55;
       }
       .acts {
         display: flex;

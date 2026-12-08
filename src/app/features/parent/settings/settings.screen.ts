@@ -97,13 +97,6 @@ import { QSettingsHeader } from './settings-header';
           [hasAction]="true"
           (pressed)="open('/parent/account')"
         />
-        <q-settings-row
-          [title]="LocaleKeys.parentSecurity.title | q"
-          icon="security"
-          [chevron]="true"
-          [hasAction]="true"
-          (pressed)="open('/parent/security')"
-        />
         <q-rate-card />
         <q-settings-row
           [title]="LocaleKeys.common.logout | q"

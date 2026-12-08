@@ -39,8 +39,10 @@ import { displayAge, stageLabel } from './child-labels';
               <span class="badge">{{ stage() }}</span>
               @if (child().isOnline) {
                 <span class="dot dot--live" aria-hidden="true"></span>
-              } @else {
+              } @else if (child().lastSeenAt) {
                 <span>{{ LocaleKeys.parentDashboard.lastSeen | q: { time: lastSeen() } }}</span>
+              } @else {
+                <span>{{ LocaleKeys.parentHome.neverConnected | q }}</span>
               }
             </span>
           </span>

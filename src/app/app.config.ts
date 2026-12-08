@@ -12,7 +12,6 @@ import { FlavorService } from './core/config/flavor.service';
 import { I18nService } from './core/i18n/i18n.service';
 import { authInterceptor } from './core/network/interceptors/auth.interceptor';
 import { expiredSessionInterceptor } from './core/network/interceptors/expired-session.interceptor';
-import { mockMissingEndpointsInterceptor } from './core/mock/mock-missing.interceptor';
 import { SessionStore } from './core/session/session-store';
 
 const qurbConfig = resolveQurbConfig();
@@ -26,10 +25,6 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([
         authInterceptor,
         expiredSessionInterceptor,
-        // The full local backend is no longer wired: every call is real. This
-        // one only answers the routes the live server still 404s, and only
-        // after the real request has failed.
-        ...(qurbConfig.mockMissingEndpoints ? [mockMissingEndpointsInterceptor] : []),
       ]),
     ),
     // First paint must already be Arabic/RTL and flavored, or the very frame

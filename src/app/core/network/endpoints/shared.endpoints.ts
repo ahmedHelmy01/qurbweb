@@ -15,6 +15,8 @@ export const sharedEndpoints = {
   rateApp: 'api/v1/app/rating',
   /** `GET ?date=yyyy-MM-dd` (optional). Auth required, like the app's read. */
   prayerTimes: 'api/v1/prayer-times',
+  /** `GET` — 114 surahs `{number, name, ayah_count}`. */
+  quranSurahs: 'api/v1/quran-surahs',
 } as const;
 
 /// Child reads its own data — no `{child_id}` in the path, and every call also
@@ -32,8 +34,8 @@ export const childEndpoints = {
   ackLocationRequest: (requestId: string) => `${C}/location-requests/${requestId}/ack`,
   respondLocationRequest: (requestId: string) => `${C}/location-requests/${requestId}/respond`,
   locationRequest: (requestId: string) => `${C}/location-requests/${requestId}`,
-  /** Publishes the position as the family's last known location. */
-  updateLocation: `${C}/location/update`,
+  /** Publishes the child's current position on explicit tap (foreground only). */
+  updateLocation: `${C}/location`,
   saveHomeAddress: `${C}/places/home`,
   /** Family places + own places (~20 cap for OS geofences). GET. */
   monitoredPlaces: `${C}/places`,

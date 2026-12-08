@@ -1,5 +1,6 @@
 import { HttpErrorResponse, HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { firstValueFrom, throwError } from 'rxjs';
 import { QurbSession } from '../../session/qurb-session';
 import { SessionStore } from '../../session/session-store';
@@ -47,14 +48,38 @@ describe('expiredSessionInterceptor', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     sessions = TestBed.inject(SessionStore);
   });
 
-  it('drops the local session when an authenticated call answers 401', async () => {
+  it('drops the local session and navigates to login when an authenticated call answers 401', async () => {
+    const nav = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     await run(requestFor('me', 'dead-token'), unauthorized('https://qurb.gt4it.com/api/v1/me'));
 
     expect(sessions.isAuthenticated()).toBe(false);
     expect(localStorage.getItem('qurb.token')).toBeNull();
+    expect(nav).toHaveBeenCalledWith('/parent/login');
+  });
+
+  it('sends a revoked child device straight to the child redeem-code screen on 401', async () => {
+    const nav = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    sessions.save({ token: 'child-tok', userId: 'c-1', role: 'child' });
+    const req = qurbHeadersFor(
+      new HttpRequest('GET', 'https://qurb.gt4it.com/api/v1/child/profile'),
+      sessions,
+      'ar',
+    );
+    await run(
+      req,
+      new HttpErrorResponse({
+        error: { error_code: 'DEVICE_REVOKED' },
+        status: 401,
+        url: req.url,
+      }),
+    );
+
+    expect(sessions.isAuthenticated()).toBe(false);
+    expect(nav).toHaveBeenCalledWith('/child/login');
   });
 
   it('keeps the session when the credentials themselves are wrong', async () => {

@@ -1,4 +1,11 @@
-import { parseChecklist, parseChildDetails, parseChildren } from './parent.parsers';
+import {
+  parseChecklist,
+  parseChildDetails,
+  parseChildLastKnownLocation,
+  parseChildren,
+} from './parent.parsers';
+import { parseRewardRequests } from './parent-reward.parsers';
+import { parseAppConfig, parseQuranSurahs } from '../../shared/support/data/support.models';
 
 /**
  * `GET /children` has been seen bare, under `data`, and under `children` /
@@ -88,5 +95,66 @@ describe('parent checklist parser', () => {
 
   it('reads done from the instance status', () => {
     expect(parseChecklist(payload).tasks.map((task) => task.done)).toEqual([true, false]);
+  });
+});
+
+describe('backend reply 2026-12-07 contracts', () => {
+  it('reads last_known from GET /children/{id}/location and handles null', () => {
+    const coord = parseChildLastKnownLocation(
+      {
+        last_known: {
+          lat: 30.0444,
+          lng: 31.2357,
+          address: null,
+          recorded_at: '2026-12-07T14:22:03+00:00',
+          age_minutes: 3,
+        },
+      },
+      '3',
+      'أحمد',
+      true,
+    );
+    expect(coord).toMatchObject({
+      childId: '3',
+      name: 'أحمد',
+      lat: 30.0444,
+      lng: 31.2357,
+      isOnline: true,
+    });
+    expect(parseChildLastKnownLocation({ last_known: null }, '3')).toBeNull();
+  });
+
+  it('reads icon_emoji and points_spent on reward requests (S-16)', () => {
+    const requests = parseRewardRequests({
+      requests: [
+        {
+          id: 3,
+          reward_title: 'مكافأة',
+          icon_emoji: '🎮',
+          cost_points: 20,
+          points_spent: 15,
+          child_name: 'أحمد',
+          status: 'pending',
+        },
+      ],
+    });
+    expect(requests[0]).toMatchObject({
+      id: '3',
+      iconEmoji: '🎮',
+      pointsSpent: 15,
+      childName: 'أحمد',
+    });
+  });
+
+  it('reads home_radius_m from { config } (S-02 / B-11)', () => {
+    expect(parseAppConfig({ config: { home_radius_m: 200 } }).homeRadiusM).toBe(200);
+    expect(parseAppConfig({ config: {} }).homeRadiusM).toBe(150);
+  });
+
+  it('reads 114 surah format from GET /quran-surahs (B-12)', () => {
+    const surahs = parseQuranSurahs({
+      surahs: [{ number: 1, name: 'الفاتحة', ayah_count: 7 }],
+    });
+    expect(surahs).toEqual([{ number: 1, name: 'الفاتحة', ayahCount: 7 }]);
   });
 });

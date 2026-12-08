@@ -98,6 +98,11 @@ export class ParentRemote {
     return this.api.mapData<unknown>(parentEndpoints.familyCoordinates);
   }
 
+  /** `GET /children/{id}/location` — last known position without waking child. */
+  childLocation(childId: string): Observable<unknown> {
+    return this.api.get(parentEndpoints.childLocation(childId));
+  }
+
   crossings(childId: string): Observable<unknown> {
     return this.api.mapData<unknown>(parentEndpoints.childCrossings(childId));
   }

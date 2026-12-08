@@ -32,4 +32,9 @@ export class SupportRemote {
   prayerTimes(): Observable<unknown> {
     return this.api.get(sharedEndpoints.prayerTimes);
   }
+
+  /** `GET /quran-surahs` — 114 surahs `{ number, name, ayah_count }`. */
+  quranSurahs(): Observable<unknown> {
+    return this.api.get(sharedEndpoints.quranSurahs);
+  }
 }

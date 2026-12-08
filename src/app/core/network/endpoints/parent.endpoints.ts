@@ -12,6 +12,7 @@ export const parentEndpoints = {
   tasks: 'api/v1/tasks',
   task: (id: string) => `api/v1/tasks/${id}`,
   requestChildLocation: (childId: string) => `api/v1/children/${childId}/request-location`,
+  childLocation: (childId: string) => `api/v1/children/${childId}/location`,
   locationRequestStatus: (requestId: string) => `api/v1/location-requests/${requestId}`,
   childCrossings: (childId: string) => `api/v1/children/${childId}/geofence-events`,
   familyCoordinates: 'api/v1/family/coordinates',

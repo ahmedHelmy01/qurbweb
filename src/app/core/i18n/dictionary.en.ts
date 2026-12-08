@@ -20,16 +20,16 @@ export const en = {
   'co_parent.joined': 'You joined the family ✅',
 
   'account.title': 'My account',
-  'account.subtitle': 'These are your details as stored on the server',
+  'account.subtitle': 'These are your personal details',
   'account.role_parent': 'Guardian',
   'account.role_child': 'Child',
   'account.phone': 'Phone',
   'account.timezone': 'Timezone',
   'account.device_id': 'Device id',
   'account.load_error': 'Could not load your profile — check the connection',
-  'account.health': 'Server status',
-  'account.health_ok': 'Server is up ✅',
-  'account.health_down': 'Server is not responding right now',
+  'account.health': 'Connection status',
+  'account.health_ok': 'Connected ✅',
+  'account.health_down': "We can't connect right now",
   'account.logout_confirm': 'Are you sure you want to log out?',
 
   'nav.expand': 'Expand menu',
@@ -50,9 +50,11 @@ export const en = {
   'parent_child.details_pending': 'Loading child details…',
   'parent_child.invite_code': 'Invite code',
 
+  'parent_reward.points_spent': 'Points spent: {points}',
+
   'parent_sessions.sport_label': 'Sport',
 
-  'parent_reports.server_section': 'Picked child, straight from the server',
+  'parent_reports.server_section': "Picked child's numbers",
 
   'security.devices_empty': 'No other devices are signed into this account',
   'security.detach': 'Detach this device',
@@ -77,7 +79,7 @@ export const en = {
   'parent_family.timezone_saved': 'Timezone saved ✅',
   'parent_family.timezone_required': 'Type a timezone like Africa/Cairo',
   'parent_family.members_section': 'Family members',
-  'parent_family.members_empty': 'No members came back from the server',
+  'parent_family.members_empty': 'No family members yet',
   'parent_family.remove_member': 'Remove',
   'parent_family.remove_confirm': 'This member loses access to the family — sure?',
   'parent_family.member_removed': 'Removed from the family',
@@ -107,10 +109,6 @@ export const en = {
   'child_outbox.flush_done': 'Uploaded {count} operations ✅',
   'child_outbox.flush_error': 'Could not upload — still saved on this device',
   'child_outbox.queued': 'Saved on this device — it uploads when the internet returns',
-
-  'mock_fallback.title': 'Local simulation — the backend has not shipped this service yet',
-  'mock_fallback.body':
-    'What you see comes from: {services} — this response is not from the server',
 
   'offline.title': 'No internet connection',
   'offline.subtitle':
