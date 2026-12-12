@@ -185,9 +185,10 @@ export class ChildRemote {
     return this.api.get(childEndpoints.dreamTemplates);
   }
 
-  /** Picking and changing are the same POST: `{dream_id}` onto the dream path. */
+  /** Picking and changing are the same POST: `{dream_template_id}` onto the dream path. */
   selectDream(dreamId: string): Observable<unknown> {
-    return this.api.post(childEndpoints.selectDream, { dream_id: dreamId });
+    const id = /^\d+$/.test(dreamId) ? Number(dreamId) : dreamId;
+    return this.api.post(childEndpoints.selectDream, { dream_template_id: id });
   }
 
   /** Custom dream via `POST /child/dream {custom_title, custom_icon}`. */

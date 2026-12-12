@@ -20,7 +20,7 @@ import { DreamMilestone } from '../../shared/dream/journey-milestones';
     <section class="q-stack">
       <div class="q-hero">
         <div class="who">
-          <span class="emoji">{{ dream().emoji }}</span>
+          <span class="emoji">{{ dream().emoji || '🌟' }}</span>
           <div class="words">
             <h4>{{ journeyLine() }}</h4>
             @if (dream().description) {

@@ -27,7 +27,7 @@ export class DreamRepository {
     return callApi(this.remote.activeDream(), parseActiveDream, LocaleKeys.childApp.errDreamLoad);
   }
 
-  /** `POST /child/dream {dream_id}` — picking and changing are the same call. */
+  /** `POST /child/dream {dream_template_id}` — picking and changing are the same call. */
   select(dreamId: string): Promise<ApiResult<ChildDream | null>> {
     return callApi(
       this.remote.selectDream(dreamId),

@@ -61,7 +61,7 @@ export const childEndpoints = {
   cancelRewardRequest: (requestId: string) => `${C}/reward-requests/${requestId}`,
   achievements: `${C}/achievements`,
   activeDream: `${C}/dream`,
-  /** `POST {dream_id}` onto the same path picks or changes the dream. */
+  /** `POST {dream_template_id}` onto the same path picks or changes the dream. */
   selectDream: `${C}/dream`,
   dreamTemplates: 'api/v1/dreams/templates',
   notifications: `${C}/notifications`,

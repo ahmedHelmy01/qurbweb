@@ -39,7 +39,7 @@ const CUSTOM_ICONS = ['🌟', '🚀', '🩺', '🛠️', '📚', '⚽', '🎨', 
       </div>
 
       <div class="grid">
-        @for (dream of dreams(); track dream.id) {
+        @for (dream of dreams(); track dream.id || $index) {
           <button
             type="button"
             class="card"
@@ -47,7 +47,7 @@ const CUSTOM_ICONS = ['🌟', '🚀', '🩺', '🛠️', '📚', '⚽', '🎨', 
             (click)="pick(dream)"
             [attr.aria-label]="title(dream)"
           >
-            <span class="emoji">{{ dream.emoji }}</span>
+            <span class="emoji">{{ dream.emoji || '🌟' }}</span>
             <span class="name">{{ title(dream) }}</span>
             @if (dream.description) {
               <span class="desc">{{ dream.description }}</span>
