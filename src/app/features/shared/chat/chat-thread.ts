@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { LocaleKeys } from '../../../core/i18n/locale-keys';
 import { timeAgo } from '../../../core/i18n/time-ago';
@@ -26,28 +37,38 @@ interface Bubble {
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (loading()) {
-      <div class="q-skeleton" aria-hidden="true"></div>
-    } @else if (bubbles().length === 0) {
-      <p class="q-empty">{{ LocaleKeys.chat.empty | q }}</p>
-    } @else {
-      <ul class="thread">
-        @for (bubble of bubbles(); track bubble.id) {
-          <li class="turn" [class.turn--mine]="bubble.mine">
-            @if (bubble.showWho) {
-              <span class="who">{{ bubble.who }}</span>
-            }
-            <p class="bubble">{{ bubble.text }}</p>
-            <span class="when">{{ bubble.when }}</span>
-          </li>
-        }
-      </ul>
-    }
+    <div #scroller class="scroller">
+      @if (loading()) {
+        <div class="q-skeleton" aria-hidden="true"></div>
+      } @else if (bubbles().length === 0) {
+        <p class="q-empty">{{ LocaleKeys.chat.empty | q }}</p>
+      } @else {
+        <ul class="thread">
+          @for (bubble of bubbles(); track bubble.id || $index) {
+            <li class="turn" [class.turn--mine]="bubble.mine">
+              @if (bubble.showWho) {
+                <span class="who">{{ bubble.who }}</span>
+              }
+              <p class="bubble">{{ bubble.text }}</p>
+              <span class="when">{{ bubble.when }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
   `,
   styles: [
     `
       :host {
         display: block;
+      }
+      .scroller {
+        overflow-y: auto;
+        max-block-size: min(58dvh, 520px);
+        min-block-size: 220px;
+        padding: var(--q-space-4);
+        display: flex;
+        flex-direction: column;
       }
       .q-skeleton {
         block-size: 160px;
@@ -104,11 +125,50 @@ interface Bubble {
 export class QChatThread {
   protected readonly LocaleKeys = LocaleKeys;
   private readonly i18n = inject(I18nService);
+  private readonly injector = inject(Injector);
+  private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
   readonly messages = input<readonly ChatMessage[]>([]);
   readonly loading = input(false);
   readonly isMine = input<(message: ChatMessage) => boolean>(() => false);
   readonly senderLabel = input<(message: ChatMessage) => string>(() => '');
+
+  private previousCount = 0;
+  private previousLastId: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const items = this.bubbles();
+      const count = items.length;
+      const last = count > 0 ? items[count - 1] : null;
+      const lastId = last ? `${last.id}-${last.text}` : null;
+
+      if (count === 0) {
+        this.previousCount = 0;
+        this.previousLastId = null;
+        return;
+      }
+
+      const wasEmpty = this.previousCount === 0;
+      const hasNewTail = wasEmpty || lastId !== this.previousLastId || count > this.previousCount;
+      this.previousCount = count;
+      this.previousLastId = lastId;
+
+      if (!hasNewTail) return;
+
+      const el = this.scroller()?.nativeElement;
+      const nearBottom = el ? el.scrollHeight - el.scrollTop - el.clientHeight <= 120 : true;
+      if (wasEmpty || last?.mine || nearBottom) {
+        afterNextRender(() => this.scrollToBottom(), { injector: this.injector });
+      }
+    });
+  }
+
+  private scrollToBottom(): void {
+    const el = this.scroller()?.nativeElement;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+  }
 
   protected readonly bubbles = computed<Bubble[]>(() => {
     const label = this.senderLabel();

@@ -43,6 +43,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Output, input } from 
         block-size: 38px;
         border-radius: 12px;
         background: var(--q-primary-light);
+        border: 1px solid color-mix(in srgb, var(--q-primary) 14%, transparent);
         font-size: 19px;
         line-height: 1;
         flex: none;

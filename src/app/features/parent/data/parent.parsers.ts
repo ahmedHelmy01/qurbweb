@@ -3,7 +3,6 @@ import {
   Coordinate,
   Crossing,
   Dashboard,
-  Insight,
   LocationRequest,
   ParentChild,
   Place,
@@ -111,19 +110,7 @@ export function parseDashboard(payload: unknown): Dashboard {
     pulse: Array.isArray(holder['pulse'])
       ? (holder['pulse'] as unknown[]).map((v) => ratio(v))
       : [],
-    prediction: holder['prediction'] ? str(holder['prediction']) : null,
   };
-}
-
-export function parseInsights(payload: unknown): Insight[] {
-  return listAt(payload).map((row) => ({
-    id: str(row['id'], ''),
-    title: str(pick(row, ['title', 'heading']), ''),
-    description: str(pick(row, ['description', 'message', 'body']), ''),
-    actionLabel: pick(row, ['action_label', 'cta', 'action'])
-      ? str(pick(row, ['action_label', 'cta', 'action']))
-      : null,
-  }));
 }
 
 export function parseNotifications(payload: unknown): FeedRow[] {

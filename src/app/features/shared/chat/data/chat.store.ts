@@ -106,7 +106,10 @@ export class ChatStore {
             senderRole: this.session.role() ?? 'parent',
             senderId: this.session.userId() ?? '',
           };
-    this.messages.update((list) => [...list, own]);
+    this.messages.update((list) => [
+      ...list.filter((m) => !own.id || m.id !== own.id),
+      own,
+    ]);
   }
 
   private fail(message: string | null, fallback: LocaleKey): void {

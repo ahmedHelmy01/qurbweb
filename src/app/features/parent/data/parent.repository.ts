@@ -18,7 +18,6 @@ import {
   parseCoordinates,
   parseCrossings,
   parseDashboard,
-  parseInsights,
   parseLocationRequest,
   parseNotifications,
   parsePlaces,
@@ -44,9 +43,6 @@ export class ParentRepository {
       parseDashboard,
       LocaleKeys.parentDashboard.errDashboard,
     );
-  }
-  insights() {
-    return callApi(this.remote.insights(), parseInsights, LocaleKeys.parentDashboard.errInsights);
   }
   notifications() {
     return callApi(
@@ -190,20 +186,6 @@ export class ParentRepository {
       this.remote.markAllNotificationsRead(),
       () => true,
       LocaleKeys.parentDashboard.errMarkRead,
-    );
-  }
-  dismissInsight(id: string) {
-    return callApi(
-      this.remote.dismissInsight(id),
-      () => true,
-      LocaleKeys.parentDashboard.errDismissInsight,
-    );
-  }
-  applyInsight(id: string) {
-    return callApi(
-      this.remote.applyInsight(id),
-      () => true,
-      LocaleKeys.parentDashboard.errApplyInsight,
     );
   }
 }

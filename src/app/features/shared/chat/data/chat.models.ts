@@ -29,12 +29,28 @@ const ID_KEYS = ['sender_id', 'from_user_id', 'user_id', 'child_id'] as const;
 const NAME_KEYS = ['sender_name', 'from_name', 'child_name', 'user_name', 'name'] as const;
 const DATE_KEYS = ['created_at', 'sent_at', 'time', 'timestamp'] as const;
 
-/** `wrapped({messages})`, a bare list or `{data: […]}` — all read the same way. */
+/** `wrapped({messages})`, a bare list or `{data: […]}` — sorted oldest to newest. */
 export function parseChatMessages(payload: unknown): ChatMessage[] {
   const bare = asList(payload);
   const named = rowsOf(payload, 'messages');
   const rows = bare.length ? bare : named.length ? named : listAt(payload);
-  return rows.map(messageFrom).filter((message) => message.text !== '');
+  return rows
+    .map(messageFrom)
+    .filter((message) => message.text !== '')
+    .sort(compareChronologically);
+}
+
+function compareChronologically(a: ChatMessage, b: ChatMessage): number {
+  const at = Date.parse(a.createdAt);
+  const bt = Date.parse(b.createdAt);
+  if (Number.isFinite(at) && Number.isFinite(bt) && at !== bt) {
+    return at - bt;
+  }
+  if (/^\d+$/.test(a.id) && /^\d+$/.test(b.id)) {
+    const diff = Number(a.id) - Number(b.id);
+    if (diff !== 0) return diff;
+  }
+  return 0;
 }
 
 /** The row a POST echoes back, or `null` when the server answers with nothing. */

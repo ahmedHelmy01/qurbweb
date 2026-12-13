@@ -39,14 +39,6 @@ export interface Dashboard {
   readonly score: number;
   readonly delta: string;
   readonly pulse: readonly number[];
-  readonly prediction: string | null;
-}
-
-export interface Insight {
-  readonly id: string;
-  readonly title: string;
-  readonly description: string;
-  readonly actionLabel: string | null;
 }
 
 export interface PrayerRow {

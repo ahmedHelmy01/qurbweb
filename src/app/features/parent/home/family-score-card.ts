@@ -45,6 +45,13 @@ import { QPulse } from '../../../ui/pulse';
       :host {
         display: block;
       }
+      .q-card {
+        block-size: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid color-mix(in srgb, var(--q-border) 75%, transparent);
+      }
       .top {
         display: flex;
         align-items: flex-start;

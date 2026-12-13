@@ -39,7 +39,7 @@ import { ChatStore } from './data/chat.store';
         <p class="q-banner q-banner--error">{{ message }}</p>
       }
 
-      <div class="q-card">
+      <div class="q-card thread-card">
         <q-chat-thread
           [messages]="store.messages()"
           [loading]="store.loading()"
@@ -74,6 +74,10 @@ import { ChatStore } from './data/chat.store';
         flex: none;
         inline-size: fit-content;
         min-height: 36px;
+      }
+      .thread-card {
+        padding: 0;
+        overflow: hidden;
       }
     `,
   ],

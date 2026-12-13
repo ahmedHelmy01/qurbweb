@@ -65,6 +65,25 @@ describe('chat message parsers', () => {
     expect(parseChatMessages(null)).toHaveLength(0);
   });
 
+  it('sorts newest-first server rows chronologically so the newest sits at the bottom', () => {
+    const rows = parseChatMessages({
+      messages: [
+        { id: 12, body: 'الأحدث', created_at: '2026-12-13T10:05:00Z' },
+        { id: 10, body: 'الأقدم', created_at: '2026-12-13T10:00:00Z' },
+        { id: 11, body: 'الأوسط', created_at: '2026-12-13T10:02:00Z' },
+      ],
+    });
+    expect(rows.map((m) => m.text)).toEqual(['الأقدم', 'الأوسط', 'الأحدث']);
+  });
+
+  it('breaks timestamp ties by numeric id ascending', () => {
+    const rows = parseChatMessages([
+      { id: 20, body: 'ثاني', created_at: '2026-12-13T10:00:00Z' },
+      { id: 19, body: 'أول', created_at: '2026-12-13T10:00:00Z' },
+    ]);
+    expect(rows.map((m) => m.text)).toEqual(['أول', 'ثاني']);
+  });
+
   it('reads the echoed row and answers null when the POST carries nothing', () => {
     expect(parseSentMessage({ data: { message: { message: 'تم' } } })?.text).toBe('تم');
     expect(parseSentMessage({ message: 'تم' })?.text).toBe('تم');

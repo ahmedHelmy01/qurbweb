@@ -45,18 +45,6 @@ export class ParentRemote {
     return this.api.delete(parentEndpoints.childDetails(childId));
   }
 
-  insights(): Observable<unknown> {
-    return this.api.mapData<unknown>(parentEndpoints.insights);
-  }
-
-  dismissInsight(id: string): Observable<unknown> {
-    return this.api.post(parentEndpoints.dismissInsight(id));
-  }
-
-  applyInsight(id: string): Observable<unknown> {
-    return this.api.post(parentEndpoints.applyInsight(id));
-  }
-
   notifications(): Observable<unknown> {
     return this.api.mapData<unknown>(parentEndpoints.notifications);
   }

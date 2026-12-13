@@ -50,9 +50,12 @@ import { ChildReport } from '../data/parent.models';
   styles: [
     `
       :host {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
         gap: var(--q-space-3);
+      }
+      .kid {
+        border: 1px solid color-mix(in srgb, var(--q-border) 75%, transparent);
       }
       .head {
         display: flex;

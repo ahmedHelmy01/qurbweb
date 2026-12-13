@@ -32,6 +32,12 @@ import { QMeter } from '../../../ui/meter';
       :host {
         display: block;
       }
+      .q-hero {
+        block-size: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
       .top {
         display: flex;
         align-items: flex-start;
